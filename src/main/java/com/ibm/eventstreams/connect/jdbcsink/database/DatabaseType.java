@@ -32,24 +32,11 @@ import com.ibm.eventstreams.connect.jdbcsink.database.datasource.IDataSource;
  * https://www.ibm.com/support/knowledgecenter/en/SSEP7J_10.1.1/com.ibm.swg.ba.cognos.vvm_ag_guide.10.1.1.doc/c_ag_samjdcurlform.html
  */
 public enum DatabaseType {
-    db2("com.ibm.db2.jcc.DB2Driver") {
-        @Override
-        public IDatabase create(IDataSource dataSource) {
-            return new RelationalDatabase(this, dataSource);
-        }
-    },
-    postgresql("org.postgresql.Driver") {
-        @Override
-        public IDatabase create(IDataSource dataSource) {
-            return new RelationalDatabase(this, dataSource);
-        }
-    },
-    mysql("com.mysql.cj.jdbc.Driver") {
-        @Override
-        public IDatabase create(IDataSource dataSource) {
-            return new RelationalDatabase(this, dataSource);
-        }
-    };
+    // Constants have no bodies: on Java 17 an enum with constant bodies is implicitly
+    // sealed, and Mockito cannot mock a sealed class.
+    db2("com.ibm.db2.jcc.DB2Driver"),
+    postgresql("org.postgresql.Driver"),
+    mysql("com.mysql.cj.jdbc.Driver");
 
     private static final Logger log = LoggerFactory.getLogger(JDBCSinkConnector.class);
     private String driver;
@@ -86,7 +73,9 @@ public enum DatabaseType {
         return type;
     }
 
-    public abstract IDatabase create(IDataSource dataSource);
+    public IDatabase create(IDataSource dataSource) {
+        return new RelationalDatabase(this, dataSource);
+    }
 
     public String getDriver() {
         return driver;
